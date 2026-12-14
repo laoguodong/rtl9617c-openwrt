@@ -1,0 +1,347 @@
+Panic#2 Part1
+<6>[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x412fd050]
+<5>[    0.000000] Linux version 6.18.64 (opsadmin@moss) (aarch64-openwrt-linux-musl-gcc (OpenWrt GCC 15.3.0 toolchain-97227fbed8) 15.3.0, GNU ld (GNU Binutils) 2.46.1) #0 SMP Sun Dec 13 05:07:40 2026
+<6>[    0.000000] Machine model: Youhua PT1500-H01 2.5G
+<6>[    0.000000] earlycon: taurus_uart0 at MMIO 0x00000000f43291b0 (options '115200n8')
+<6>[    0.000000] printk: legacy bootconsole [taurus_uart0] enabled
+<6>[    0.000000] OF: reserved mem: 0x000000000c000000..0x000000000d4fffff (21504 KiB) map non-reusable lan-deepq@c000000
+<6>[    0.000000] OF: reserved mem: 0x000000000eeff000..0x000000000eefffff (4 KiB) nomap non-reusable tz-smc@eeff000
+<6>[    0.000000] OF: reserved mem: 0x000000000ff80000..0x000000000ffbffff (256 KiB) map non-reusable ramoops@ff80000
+<6>[    0.000000] OF: reserved mem: 0x000000000ffc0000..0x000000000fffffff (256 KiB) map non-reusable tz@ffc0000
+<6>[    0.000000] Zone ranges:
+<6>[    0.000000]   DMA      [mem 0x0000000000000000-0x000000001fffffff]
+<6>[    0.000000]   DMA32    empty
+<6>[    0.000000]   Normal   empty
+<6>[    0.000000] Movable zone start for each node
+<6>[    0.000000] Early memory node ranges
+<6>[    0.000000]   node   0: [mem 0x0000000000000000-0x000000000eefefff]
+<6>[    0.000000]   node   0: [mem 0x000000000f000000-0x000000001fffffff]
+<6>[    0.000000] Initmem setup node 0 [mem 0x0000000000000000-0x000000001fffffff]
+<6>[    0.000000] On node 0, zone DMA: 257 pages in unavailable ranges
+<6>[    0.000000] psci: probing for conduit method from DT.
+<6>[    0.000000] psci: PSCIv1.1 detected in firmware.
+<6>[    0.000000] psci: Using standard PSCI v0.2 function IDs
+<6>[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+<6>[    0.000000] psci: SMC Calling Convention v1.1
+<6>[    0.000000] percpu: Embedded 28 pages/cpu s73816 r8192 d32680 u114688
+<7>[    0.000000] pcpu-alloc: s73816 r8192 d32680 u114688 alloc=28*4096
+<7>[    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+<6>[    0.000000] Detected VIPT I-cache on CPU0
+<6>[    0.000000] CPU features: detected: GICv3 CPU interface
+<6>[    0.000000] CPU features: detected: Virtualization Host Extensions
+<6>[    0.000000] CPU features: detected: Broken broadcast TLBI completion
+<6>[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+<6>[    0.000000] alternatives: applying boot alternatives
+<5>[    0.000000] Kernel command line: earlycon console=ttyS0,115200n8 loglevel=7 clk_ignore_unused
+<6>[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+<6>[    0.000000] Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+<6>[    0.000000] Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+<6>[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+<6>[    0.000000] software IO TLB: area num 4.
+<6>[    0.000000] software IO TLB: SWIOTLB bounce buffer size roundup to 1MB
+<6>[    0.000000] software IO TLB: mapped [mem 0x000000001f080000-0x000000001f180000] (1MB)
+<6>[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 130815
+<6>[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+<6>[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+<6>[    0.000000] rcu: Hierarchical RCU implementation.
+<6>[    0.000000] 	Tracing variant of Tasks RCU enabled.
+<6>[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+<6>[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+<6>[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+<6>[    0.000000] GICv3: GIC: Using split EOI/Deactivate mode
+<6>[    0.000000] GICv3: 128 SPIs implemented
+<6>[    0.000000] GICv3: 0 Extended SPIs implemented
+<6>[    0.000000] Root IRQ handler: gic_handle_irq
+<6>[    0.000000] GICv3: GICv3 features: 16 PPIs
+<6>[    0.000000] GICv3: GICD_CTLR.DS=0, SCR_EL3.FIQ=0
+<6>[    0.000000] GICv3: CPU0: found redistributor 0 region 0:0x00000004f8040000
+<6>[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+<6>[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+<6>[    0.000000] taurus-clk: CPLL clock has been initialized, skip CPLL init
+<6>[    0.000000] taurus-clk: soc clks setup finished
+<6>[    0.000000] arch_timer: cp15 timer running at 25.00MHz (phys).
+<6>[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x5c40939b5, max_idle_ns: 440795202646 ns
+<6>[    0.000000] sched_clock: 56 bits at 25MHz, resolution 40ns, wraps every 4398046511100ns
+<6>[    0.012063] kfence: initialized - using 4194304 bytes for 511 objects at 0x(____ptrval____)-0x(____ptrval____)
+<6>[    0.022328] Calibrating delay loop (skipped), value calculated using timer frequency.. 50.00 BogoMIPS (lpj=250000)
+<6>[    0.032528] pid_max: default: 32768 minimum: 301
+<6>[    0.040310] Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+<6>[    0.047472] Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+<6>[    0.062978] rcu: Hierarchical SRCU implementation.
+<6>[    0.067644] rcu: 	Max phase no-delay instances is 1000.
+<6>[    0.073680] smp: Bringing up secondary CPUs ...
+<6>[    0.078620] Detected VIPT I-cache on CPU1
+<6>[    0.078694] GICv3: CPU1: found redistributor 100 region 0:0x00000004f8060000
+<6>[    0.078745] CPU1: Booted secondary processor 0x0000000100 [0x412fd050]
+<6>[    0.079451] Detected VIPT I-cache on CPU2
+<6>[    0.079508] GICv3: CPU2: found redistributor 200 region 0:0x00000004f8080000
+<6>[    0.079541] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]
+<6>[    0.080107] Detected VIPT I-cache on CPU3
+<6>[    0.080154] GICv3: CPU3: found redistributor 300 region 0:0x00000004f80a0000
+<6>[    0.080181] CPU3: Booted secondary processor 0x0000000300 [0x412fd050]
+<6>[    0.080260] smp: Brought up 1 node, 4 CPUs
+<6>[    0.136872] SMP: Total of 4 processors activated.
+<6>[    0.141545] CPU: All CPU(s) started at EL2
+<6>[    0.145623] CPU features: detected: 32-bit EL0 Support
+<6>[    0.150763] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+<6>[    0.159352] CPU features: detected: Common not Private translations
+<6>[    0.165609] CPU features: detected: CRC32 instructions
+<6>[    0.170734] CPU features: detected: RCpc load-acquire (LDAPR)
+<6>[    0.176478] CPU features: detected: LSE atomic instructions
+<6>[    0.182033] CPU features: detected: Privileged Access Never
+<6>[    0.187591] CPU features: detected: PMUv3
+<6>[    0.191590] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+<6>[    0.198617] alternatives: applying system-wide alternatives
+<6>[    0.209169] Memory: 466248K/523260K available (9792K kernel code, 1298K rwdata, 2776K rodata, 704K init, 349K bss, 53476K reserved, 0K cma-reserved)
+<6>[    0.226749] posixtimers hash table entries: 2048 (order: 3, 32768 bytes, linear)
+<6>[    0.234135] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+<6>[    0.242771] 28992 pages in range for non-PLT usage
+<6>[    0.242777] 520512 pages in range for PLT usage
+<6>[    0.249064] pinctrl core: initialized pinctrl subsystem
+<6>[    0.262111] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+<6>[    0.268388] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+<6>[    0.275326] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+<6>[    0.283034] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+<6>[    0.291265] thermal_sys: Registered thermal governor 'step_wise'
+<6>[    0.291378] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+<6>[    0.304271] ASID allocator initialised with 65536 entries
+<6>[    0.311042] pstore: Using crash dump compression: deflate
+<6>[    0.316316] printk: legacy console [ramoops-1] enabled
+<6>[    0.321821] pstore: Registered ramoops as persistent store backend
+<6>[    0.327854] ramoops: using 0x40000@0xff80000, ecc: 0
+<5>[    0.364704] SCSI subsystem initialized
+<6>[    0.368525] usbcore: registered new interface driver usbfs
+<6>[    0.373893] usbcore: registered new interface driver hub
+<6>[    0.379199] usbcore: registered new device driver usb
+<6>[    0.384237] pps_core: LinuxPPS API ver. 1 registered
+<6>[    0.389142] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+<6>[    0.398286] PTP clock support registered
+<6>[    0.405896] clocksource: Switched to clocksource arch_sys_counter
+<6>[    0.415087] NET: Registered PF_INET protocol family
+<6>[    0.420006] IP idents hash table entries: 8192 (order: 4, 65536 bytes, linear)
+<6>[    0.428673] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+<6>[    0.436887] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+<6>[    0.444617] TCP established hash table entries: 4096 (order: 3, 32768 bytes, linear)
+<6>[    0.452376] TCP bind hash table entries: 4096 (order: 5, 131072 bytes, linear)
+<6>[    0.459687] TCP: Hash tables configured (established 4096 bind 4096)
+<6>[    0.466244] MPTCP token hash table entries: 512 (order: 2, 12288 bytes, linear)
+<6>[    0.473537] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+<6>[    0.480037] UDP-Lite hash table entries: 256 (order: 2, 16384 bytes, linear)
+<6>[    0.487489] NET: Registered PF_UNIX/PF_LOCAL protocol family
+<6>[    0.493023] PCI: CLS 0 bytes, default 64
+<5>[    0.498336] Initialise system trusted keyrings
+<6>[    0.503025] workingset: timestamp_bits=46 max_order=17 bucket_order=0
+<6>[    0.510418] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+<6>[    0.516117] jffs2: version 2.2 (NAND) (SUMMARY) (LZMA) (RTIME) (CMODE_PRIORITY) (c) 2001-2006 Red Hat, Inc.
+<5>[    0.527826] Key type asymmetric registered
+<5>[    0.531764] Asymmetric key parser 'x509' registered
+<4>[    0.539340] gpio gpiochip0: Static allocation of GPIO base is deprecated, use dynamic allocation.
+<4>[    0.549001] gpio gpiochip1: Static allocation of GPIO base is deprecated, use dynamic allocation.
+<4>[    0.558216] gpio gpiochip2: Static allocation of GPIO base is deprecated, use dynamic allocation.
+<4>[    0.567467] gpio gpiochip3: Static allocation of GPIO base is deprecated, use dynamic allocation.
+<4>[    0.576634] gpio gpiochip4: Static allocation of GPIO base is deprecated, use dynamic allocation.
+<6>[    0.587138] taurus-soc f4320000.soc: vendor 0x8f3 chip 0x6706 rev B mode 0x21 cpll 1000.00 epll 2000.00 fpll 1599.99 cpu 1000.00 core 333.33
+<6>[    0.601726] f43291b0.serial: ttyS0 at I/O 0x0 (irq = 21, base_baud = 7812500) is a Taurus UART0
+<6>[    0.610351] printk: legacy console [ttyS0] enabled
+<6>[    0.619844] printk: legacy bootconsole [taurus_uart0] disabled
+<6>[    0.634154] taurus-trng 90600200.rng: Thor RNG setup with self test enabled
+<6>[    0.641107] taurus-trng 90600200.rng: hwrng registered
+<5>[    0.641144] random: crng init done
+<6>[    0.651553] spi-nand spi0.0: XTX SPI NAND was found.
+<6>[    0.656413] spi-nand spi0.0: 256 MiB, block size: 128 KiB, page size: 2048, OOB size: 128
+<5>[    0.664678] 5 fixed-partitions partitions found on MTD device spi0.0
+<5>[    0.671131] Creating 5 MTD partitions on "spi0.0":
+<5>[    0.675766] 0x000000000000-0x000000200000 : "boot"
+<5>[    0.683253] 0x000000280000-0x0000002c0000 : "env"
+<5>[    0.688826] 0x0000002c0000-0x000000300000 : "env2"
+<5>[    0.694196] 0x000000300000-0x000000340000 : "static_conf"
+<5>[    0.700209] 0x000000340000-0x00000f900000 : "ubi_device"
+<5>[    0.983731] ubi0: attaching mtd4
+<5>[    2.109810] ubi0: scanning is finished
+<5>[    2.176649] ubi0: attached mtd4 (name "ubi_device", size 245 MiB)
+<5>[    2.182618] ubi0: PEB size: 131072 bytes (128 KiB), LEB size: 126976 bytes
+<5>[    2.189498] ubi0: min./max. I/O unit sizes: 2048/2048, sub-page size 2048
+<5>[    2.196262] ubi0: VID header offset: 2048 (aligned 2048), data offset: 4096
+<5>[    2.203201] ubi0: good PEBs: 1961, bad PEBs: 5, corrupted PEBs: 0
+<5>[    2.209294] ubi0: user volume: 4, internal volumes: 1, max. volumes count: 128
+<5>[    2.216502] ubi0: max/mean erase counter: 5/3, WL threshold: 4096, image sequence number: 0
+<5>[    2.224835] ubi0: available PEBs: 0, total reserved PEBs: 1961, PEBs reserved for bad PEB handling: 35
+<5>[    2.234150] ubi0: background thread "ubi_bgt0d" started, PID 204
+<6>[    2.235300] block ubiblock0_1: created from ubi0:1(fit)
+<6>[    2.250022] taurus-mdio 4f4329118.mdio: MDIO clock 15255 Hz -> 2500000 Hz (prescale 4096 -> 24, cfg 0x10000001 -> 0x00180001)
+<6>[    2.293336] rtl9617c-ni 4f4300000.ethernet: enter rtl_ni_probe
+<6>[    2.300610] usbcore: registered new interface driver uas
+<6>[    2.305820] usbcore: registered new interface driver usb-storage
+<6>[    2.311830] i2c_dev: i2c /dev entries driver
+<6>[    2.366556] taurus-i2c 4f4329160.i2c: irq 27
+<6>[    2.370727] i2c i2c-0: using pinctrl states for GPIO recovery
+<6>[    2.678471] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+<6>[    2.688896] rtk-taurus-crypto 90500000.crypto: Realtek Taurus crypto rev 0x20200104 (clk=100MHz, prio=350, mode=hybrid, min=4096B, q=2, slots=0, irq=29, sg=0, kat=pass)
+<6>[    2.705130] Mirror/redirect action on
+<6>[    2.709112] NET: Registered PF_INET6 protocol family
+<6>[    2.714880] Segment Routing with IPv6
+<6>[    2.718445] In-situ OAM (IOAM) with IPv6
+<6>[    2.722355] NET: Registered PF_PACKET protocol family
+<6>[    2.727487] 8021q: 802.1Q VLAN Support v1.8
+<5>[    2.738050] Loading compiled-in X.509 certificates
+<6>[    2.752329] FIT: Detected U-Boot 2026.07
+<6>[    2.756141] FIT: Selected configuration: "config-1" (OpenWrt youhua_pt1500_h01_2p5g)
+<6>[    2.763844] FIT:           kernel sub-image 0x00001000..0x0061a5b9 "kernel-1" (ARM64 OpenWrt Linux-6.18.64) 
+<6>[    2.773660] FIT:          flat_dt sub-image 0x0061b000..0x00620daf "fdt-1" (ARM64 OpenWrt youhua_pt1500_h01_2p5g device tree blob) 
+<6>[    2.785465] FIT:       filesystem sub-image 0x00621000..0x03265fff "rootfs-1" (ARM64 OpenWrt youhua_pt1500_h01_2p5g rootfs) 
+<6>[    2.797135] block ubiblock0_1: mapped 1 uImage.FIT filesystem sub-image as /dev/fit0
+<6>[    2.804836] rtl9617c-ni 4f4300000.ethernet: enter rtl_ni_probe
+<6>[    3.289917] Realtek RTL9617C Quad GPHY 4f4329118.mdio:02: RTL9617C quad GPHY patched (revB, 72 entries)
+<6>[    3.299277] Realtek RTL9617C Quad GPHY 4f4329118.mdio:02: GPHY OTP calibration enabled (param=0x000f0010)
+<6>[    3.380060] rtl9617c-ni 4f4300000.ethernet lan2 (uninitialized): PHY [4f4329118.mdio:02] driver [Realtek RTL9617C Quad GPHY] (irq=POLL)
+<6>[    3.464049] rtl9617c-ni 4f4300000.ethernet lan3 (uninitialized): PHY [4f4329118.mdio:03] driver [Realtek RTL9617C Quad GPHY] (irq=POLL)
+<6>[    3.547998] rtl9617c-ni 4f4300000.ethernet lan4 (uninitialized): PHY [4f4329118.mdio:04] driver [Realtek RTL9617C Quad GPHY] (irq=POLL)
+<6>[    3.635991] rtl9617c-ni 4f4300000.ethernet lan1 (uninitialized): PHY [4f4329118.mdio:06] driver [RTL8221B HiSGMII 2.5Gbps PHY] (irq=POLL)
+<6>[    3.651605] rtl9617c-ni 4f4300000.ethernet: rtl_ni_probe succeeded (rxq=4, txq=4)
+<6>[    3.660956] rtl9617c-pon 4f5500000.pon: native PON MAC binding: global control=0000030e
+<6>[    3.669819] rtl9617c-pon 4f5500000.pon: pon-oam0: native per-LLID EPON OAM transport via NI CPU0/VP8
+<4>[    3.680505] clk: Not disabling unused clocks
+<4>[    3.684833] check access for rdinit=/init failed: -2, ignoring
+<6>[    3.694767] VFS: Mounted root (squashfs filesystem) readonly on device 259:0.
+<6>[    3.702135] Freeing unused kernel memory: 704K
+<6>[    3.706558] Run /sbin/init as init process
+<7>[    3.710503]   with arguments:
+<7>[    3.710508]     /sbin/init
+<7>[    3.710513]   with environment:
+<7>[    3.710517]     HOME=/
+<7>[    3.710521]     TERM=linux
+<14>[    4.019826] init: Console is alive
+<14>[    4.023217] init: - watchdog -
+<14>[    4.501186] kmodloader: loading kernel modules from /etc/modules-boot.d/*
+<4>[    4.538014] gpio_button_hotplug: loading out-of-tree module taints kernel.
+<14>[    4.547190] kmodloader: done loading kernel modules from /etc/modules-boot.d/*
+<14>[    4.560616] init: - preinit -
+<6>[    5.903508] rtl9617c-ni 4f4300000.ethernet lan1: configuring for phy/2500base-x link mode
+<6>[    5.936270] 8021q: adding VLAN 0 to HW filter on device lan1
+<6>[   10.081555] rtl9617c-ni 4f4300000.ethernet lan1: Link is Up - 2.5Gbps/Full - flow control rx/tx
+<5>[   10.204556] UBIFS (ubi0:2): Mounting in unauthenticated mode
+<5>[   10.210227] UBIFS (ubi0:2): background thread "ubifs_bgt0_2" started, PID 717
+<5>[   10.240997] UBIFS (ubi0:2): recovery needed
+<5>[   10.439965] UBIFS (ubi0:2): recovery completed
+<5>[   10.444334] UBIFS (ubi0:2): UBIFS: mounted UBI device 0, volume 2, name "rootfs_data"
+<5>[   10.452106] UBIFS (ubi0:2): LEB size: 126976 bytes (124 KiB), min./max. I/O unit sizes: 2048 bytes/2048 bytes
+<5>[   10.462003] UBIFS (ubi0:2): FS size: 189067264 bytes (180 MiB, 1489 LEBs), max 1501 LEBs, journal size 9523200 bytes (9 MiB, 75 LEBs)
+<5>[   10.473991] UBIFS (ubi0:2): reserved for root: 4952683 bytes (4836 KiB)
+<5>[   10.480591] UBIFS (ubi0:2): media format: w5/r0 (latest is w5/r0), UUID BC8B7300-7792-4947-88B9-B5D86F563D52, small LPT model
+<14>[   10.497424] mount_root: switching to ubifs overlay
+<4>[   10.511213] overlayfs: null uuid detected in lower fs '/', falling back to xino=off,index=off,nfs_export=off.
+<12>[   10.528138] urandom-seed: Seeding with /etc/urandom.seed
+<6>[   10.667413] rtl9617c-ni 4f4300000.ethernet lan1: Link is Down
+<14>[   10.679730] procd: - early -
+<14>[   10.682548] procd: - watchdog -
+<14>[   11.231374] procd: - watchdog -
+<14>[   11.237205] procd: - ubus -
+<14>[   11.307123] procd: - init -
+<14>[   12.188007] kmodloader: loading kernel modules from /etc/modules.d/*
+<6>[   12.221543] zram: Added device: zram0
+<6>[   12.227846] tun: Universal TUN/TAP device driver, 1.6
+<6>[   12.282190] rtl9617c-pe rtl9617c-pe: RTL9617C dual Taroko MIPS32 PE data-plane driver ready (PE 799 MHz, AXI 399 MHz)
+<6>[   12.310244] rtl9617c-dpi: first-packet L7 DPI, QUIC SNI & POL2 hardware audit engine loaded
+<14>[   12.375076] urngd: v1.0.2 started.
+<6>[   12.390990] GACT probability on
+<6>[   12.402415] u32 classifier
+<6>[   12.404994]     input device check on
+<6>[   12.408731]     Actions configured
+<6>[   12.494336] xt_time: kernel timezone is -0000
+<6>[   12.505553] PPP generic driver version 2.4.2
+<6>[   12.512667] NET: Registered PF_PPPOX protocol family
+<6>[   12.520887] wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+<6>[   12.528629] wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+<14>[   12.541464] kmodloader: done loading kernel modules from /etc/modules.d/*
+<6>[   13.318143] zram0: detected capacity change from 0 to 468992
+<6>[   13.337361] Adding 234492k swap on /dev/zram0.  Priority:100 extents:1 across:234492k SSDsc
+<6>[   18.809761] rtl9617c-bosa 0-0051: BOSA model=A2H EEPROM=1 calibration=module-eeprom, 3 writes
+<6>[   19.396898] rtl9617c-ni 4f4300000.ethernet lan1: configuring for phy/2500base-x link mode
+<6>[   19.436344] 8021q: adding VLAN 0 to HW filter on device lan1
+<6>[   19.451812] br-lan: port 1(lan1) entered blocking state
+<6>[   19.457099] br-lan: port 1(lan1) entered disabled state
+<6>[   19.462289] rtl9617c-ni 4f4300000.ethernet lan1: entered allmulticast mode
+<6>[   19.469487] rtl9617c-ni 4f4300000.ethernet lan1: entered promiscuous mode
+<6>[   19.483992] rtl9617c-ni 4f4300000.ethernet lan2: configuring for phy/internal link mode
+<6>[   19.492271] 8021q: adding VLAN 0 to HW filter on device lan2
+<6>[   19.496146] rtl9617c-pon 4f5500000.pon: xgpon SerDes: 320 profile writes, status=00019c00
+<6>[   19.507887] br-lan: port 2(lan2) entered blocking state
+<6>[   19.513002] br-lan: port 2(lan2) entered disabled state
+<6>[   19.518457] rtl9617c-ni 4f4300000.ethernet lan2: entered allmulticast mode
+<6>[   19.525572] rtl9617c-ni 4f4300000.ethernet lan2: entered promiscuous mode
+<6>[   19.556425] rtl9617c-ni 4f4300000.ethernet lan3: configuring for phy/internal link mode
+<6>[   19.564639] 8021q: adding VLAN 0 to HW filter on device lan3
+<6>[   19.583084] br-lan: port 3(lan3) entered blocking state
+<6>[   19.588325] br-lan: port 3(lan3) entered disabled state
+<6>[   19.593499] rtl9617c-ni 4f4300000.ethernet lan3: entered allmulticast mode
+<6>[   19.601186] rtl9617c-ni 4f4300000.ethernet lan3: entered promiscuous mode
+<6>[   19.611965] rtl9617c-ni 4f4300000.ethernet lan4: configuring for phy/internal link mode
+<6>[   19.620235] 8021q: adding VLAN 0 to HW filter on device lan4
+<6>[   19.634468] br-lan: port 4(lan4) entered blocking state
+<6>[   19.639755] br-lan: port 4(lan4) entered disabled state
+<6>[   19.644919] rtl9617c-ni 4f4300000.ethernet lan4: entered allmulticast mode
+<6>[   19.652310] rtl9617c-ni 4f4300000.ethernet lan4: entered promiscuous mode
+<6>[   19.686446] br-cmcc: port 1(lan1.47) entered blocking state
+<6>[   19.691898] br-cmcc: port 1(lan1.47) entered disabled state
+<6>[   19.697637] lan1.47: entered allmulticast mode
+<6>[   19.702857] lan1.47: entered promiscuous mode
+<6>[   19.718584] br-cmcc: port 2(pon0cm) entered blocking state
+<6>[   19.723955] br-cmcc: port 2(pon0cm) entered disabled state
+<6>[   19.729620] pon0cm: entered allmulticast mode
+<6>[   19.733840] rtl9617c-pon 4f5500000.pon pon0: entered allmulticast mode
+<6>[   19.740737] pon0cm: entered promiscuous mode
+<6>[   19.744878] rtl9617c-pon 4f5500000.pon pon0: entered promiscuous mode
+<6>[   19.897265] rtl9617c-pon 4f5500000.pon: xgpon MAC identity, ACTP and data blocks prepared
+<6>[   20.226322] rtl9617c-pon 4f5500000.pon: xgpon ACTP 0 -> 1 ONU-ID=0 OMCC=0 error=0 events=00000080 ploam_irq=00000000
+<1>[   20.828257] Unable to handle kernel NULL pointer dereference at virtual address 0000000000000000
+<1>[   20.837054] Mem abort info:
+<1>[   20.839697]   ESR = 0x0000000096000006
+<1>[   20.843428]   EC = 0x25: DABT (current EL), IL = 32 bits
+<1>[   20.848811]   SET = 0, FnV = 0
+<1>[   20.851777]   EA = 0, S1PTW = 0
+<1>[   20.854917]   FSC = 0x06: level 2 translation fault
+<1>[   20.859808] Data abort info:
+<1>[   20.862631]   ISV = 0, ISS = 0x00000006, ISS2 = 0x00000000
+<1>[   20.868146]   CM = 0, WnR = 0, TnD = 0, TagAccess = 0
+<1>[   20.873145]   GCS = 0, Overlay = 0, DirtyBit = 0, Xs = 0
+<1>[   20.878492] user pgtable: 4k pages, 39-bit VAs, pgdp=00000000055d1000
+<1>[   20.884871] [0000000000000000] pgd=080000000559c403, p4d=080000000559c403, pud=080000000559c403, pmd=0000000000000000
+<0>[   20.895524] Internal error: Oops: 0000000096000006 [#1]  SMP
+<4>[   20.901123] Modules linked in: pppoe ppp_async wireguard pppox ppp_generic nft_fib_inet libchacha20poly1305 iptable_nat ipt_REJECT xt_time xt_tcpudp xt_quota xt_pkttype xt_owner xt_nat xt_multiport xt_mark xt_mac xt_limit xt_comment xt_cgroup xt_addrtype xt_TPROXY xt_TCPMSS xt_REDIRECT xt_MASQUERADE xt_LOG tcp_bbr slhc nft_tproxy nft_socket nft_reject_ipv6 nft_reject_ipv4 nft_reject_inet nft_reject_bridge nft_reject nft_redir nft_quota nft_numgen nft_nat nft_meta_bridge nft_masq nft_log nft_limit nft_hash nft_fullcone(O) nft_flow_offload nft_fib_ipv6 nft_fib_ipv4 nft_fib nft_dup_ipv6 nft_dup_ipv4 nft_ct nft_compat nft_chain_nat nf_tproxy_ipv6 nf_tproxy_ipv4 nf_socket_ipv6 nf_socket_ipv4 nf_reject_ipv6 nf_reject_ipv4 nf_nat nf_log_syslog nf_flow_table_inet nf_dup_ipv6 nf_dup_ipv4 nf_conntrack_netlink nf_conntrack_bridge macvlan libpoly1305 libcurve25519 libchacha iptable_mangle iptable_filter ip_tables crc_ccitt sch_htb sch_hfsc em_u32 cls_u32 cls_route cls_matchall cls_fw cls_flow cls_basic act_gact rtl9617c_dpi(O)
+<4>[   20.901442]  nf_flow_table nf_conntrack nf_tables nf_defrag_ipv6 nf_defrag_ipv4 rtl9617c_pe(O) xt_set x_tables ip_set_list_set ip_set_hash_netportnet ip_set_hash_netport ip_set_hash_netnet ip_set_hash_netiface ip_set_hash_net ip_set_hash_mac ip_set_hash_ipportnet ip_set_hash_ipportip ip_set_hash_ipport ip_set_hash_ipmark ip_set_hash_ipmac ip_set_hash_ip ip_set_bitmap_port ip_set_bitmap_ipmac ip_set_bitmap_ip ip_set nfnetlink bonding dummy ip6_udp_tunnel udp_tunnel netlink_diag udp_diag tcp_diag raw_diag inet_diag tun zram zsmalloc gpio_button_hotplug(O)
+<4>[   21.040285] CPU: 1 UID: 0 PID: 2884 Comm: jshn Tainted: G           O        6.18.64 #0 NONE 
+<4>[   21.048771] Tainted: [O]=OOT_MODULE
+<4>[   21.052268] Hardware name: Youhua PT1500-H01 2.5G (DT)
+<4>[   21.057372] pstate: a0400009 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+<4>[   21.064321] pc : mas_next_slot+0x44/0xb20
+<4>[   21.068318] lr : mas_find+0x80/0x1d4
+<4>[   21.071879] sp : ffffffc08464bc10
+<4>[   21.075180] x29: ffffffc08464bc10 x28: ffffff80057b2000 x27: 0000000000000000
+<4>[   21.082305] x26: 0000000000000000 x25: 0000000000000000 x24: ffffff800146b240
+<4>[   21.089450] x23: 0000000000000000 x22: 0000000000000000 x21: 000000000000001f
+<4>[   21.096554] x20: 0000000000000000 x19: 0000000100000000 x18: ffffff80057b2000
+<4>[   21.103679] x17: 0000000000000000 x16: 0000000000000000 x15: 0000000000000000
+<4>[   21.110802] x14: 0000000000000000 x13: 0000000000000000 x12: 0000000000000000
+<4>[   21.117925] x11: 0000000000000000 x10: 0000000000000000 x9 : 0000000000000000
+<4>[   21.125079] x8 : ffffffc08464bcf0 x7 : 0000000000000000 x6 : 0000000000000000
+<4>[   21.132174] x5 : ffffff80057b2000 x4 : 0000000000000001 x3 : ffffff800146b288
+<4>[   21.139297] x2 : 0000000000000000 x1 : 0000000000000000 x0 : 00000000ffffffff
+<4>[   21.146424] Call trace:
+<4>[   21.148858]  mas_next_slot+0x44/0xb20 (P)
+<4>[   21.152853]  mas_find+0x80/0x1d4
+<4>[   21.156066]  mmput+0x68/0x1d8
+<4>[   21.159021]  do_exit+0x218/0x9f0
+<4>[   21.162237]  do_group_exit+0x30/0x8c
+<4>[   21.165797]  pid_child_should_wake+0x0/0x60
+<4>[   21.169967]  invoke_syscall.constprop.0+0x44/0xa8
+<4>[   21.174658]  do_el0_svc+0x38/0xb8
+<4>[   21.177981]  el0_svc+0x18/0x58
+<4>[   21.181000]  el0t_64_sync_handler+0x98/0xdc
+<4>[   21.185169]  el0t_64_sync+0x158/0x15c
+<0>[   21.188845] Code: 510004e0 71000c1f 9a9f3021 d50339bf (f9400043) 
+<4>[   21.194901] ---[ end trace 0000000000000000 ]---
+<0>[   21.203693] Kernel panic - not syncing: Oops: Fatal exception
+<2>[   21.209279] SMP: stopping secondary CPUs
+<0>[   21.213196] Kernel Offset: disabled
+<0>[   21.216661] CPU features: 0x0c0000,00008000,08006281,0400700b
+<0>[   21.222395] Memory Limit: none
