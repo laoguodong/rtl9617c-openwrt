@@ -1217,7 +1217,6 @@
 				     <GIC_SPI TAURUS_IRQ_GLB_QM_CPU_FIFO2_REQ IRQ_TYPE_LEVEL_HIGH>,
 				     <GIC_SPI TAURUS_IRQ_GLB_QM_CPU_FIFO3_REQ IRQ_TYPE_LEVEL_HIGH>;
 			status = "disabled";
-			dma-coherent;
 
 			ethernet-ports {
 				#address-cells = <1>;
