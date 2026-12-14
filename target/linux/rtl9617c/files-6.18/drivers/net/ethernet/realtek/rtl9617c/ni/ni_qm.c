@@ -28,6 +28,107 @@ module_param_named(rx_zerocopy, rtl_ni_rx_zerocopy, bool, 0644);
 MODULE_PARM_DESC(rx_zerocopy,
 		 "Zero-copy RX via page_pool + napi_build_skb (default 0)");
 
+/* ------------------------------------------------------------------ *
+ * RX buffer canary (crash-debug build only)
+ *
+ * The page_pool RX buffers are DMA_FROM_DEVICE: the device owns them
+ * between a hand-over and the completion, and the CPU has no business
+ * writing into them in that window.  A canary at three places the device
+ * must never touch (headroom start, tailroom start, last word of the
+ * buffer) therefore catches both a device writing past its advertised
+ * length and a stray CPU-side writer.
+ *
+ * The cache semantics are what make a naive version useless on arm64:
+ * arch_sync_dma_for_device() only cleans (dcache_clean_poc) and
+ * arch_sync_dma_for_cpu() invalidates (dcache_inval_poc).  So
+ *
+ *   - arming must clean the lines itself, otherwise cached writes stay
+ *     dirty, never reach memory, and the check reads them back from the
+ *     same cache line and always reports "intact";
+ *   - the check must run after for_cpu() invalidated those lines, so it
+ *     reads what actually landed in memory.
+ *
+ * Hence arm = write + sync_single_for_device() over the canary span, and
+ * check = sync_single_for_cpu() over the same span first, then read.
+ *
+ * Cost: one extra DMA sync pair per packet.  This build is for diagnosis
+ * only and must not be shipped.
+ * ------------------------------------------------------------------ */
+#define RTL_NI_CANARY_MAGIC	0x5A3C96A5U
+#define RTL_NI_CANARY_OFF_HEAD	0
+#define RTL_NI_CANARY_OFF_TAIL	(RTL_NI_QM_HEADROOM + RTL_NI_QM_DATA_SIZE)
+#define RTL_NI_CANARY_OFF_END	(RTL_NI_QM_BUF_SIZE - 4)
+#define RTL_NI_CANARY_SPAN	11U	/* 0..0, tail..tail+3, end..end+3 */
+
+static bool rtl_ni_qm_canary = true;
+module_param_named(rx_canary, rtl_ni_qm_canary, bool, 0644);
+MODULE_PARM_DESC(rx_canary,
+		 "Verify RX buffer headroom/tailroom canaries (debug builds)");
+
+static inline u32 *rtl_ni_qm_canary_slot(void *va, unsigned int off)
+{
+	return (u32 *)(va + off);
+}
+
+/* Hand the canaries to the device-visibility window: write, then clean the
+ * lines that carry them so the DMA read-back of the completion cannot be
+ * satisfied from a dirty cache line. */
+static void rtl_ni_qm_canary_arm(struct rtl9617c_ni *ni, dma_addr_t dma, void *va)
+{
+	if (!rtl_ni_qm_canary)
+		return;
+
+	*rtl_ni_qm_canary_slot(va, RTL_NI_CANARY_OFF_HEAD) = RTL_NI_CANARY_MAGIC;
+	*rtl_ni_qm_canary_slot(va, RTL_NI_CANARY_OFF_TAIL) = RTL_NI_CANARY_MAGIC;
+	*rtl_ni_qm_canary_slot(va, RTL_NI_CANARY_OFF_END) = RTL_NI_CANARY_MAGIC;
+	dma_wmb();
+
+	dma_sync_single_for_device(ni->dev, dma + RTL_NI_CANARY_OFF_HEAD, 4,
+				   DMA_FROM_DEVICE);
+	dma_sync_single_for_device(ni->dev, dma + RTL_NI_CANARY_OFF_TAIL, 4,
+				   DMA_FROM_DEVICE);
+	dma_sync_single_for_device(ni->dev, dma + RTL_NI_CANARY_OFF_END, 4,
+				   DMA_FROM_DEVICE);
+}
+
+/* Read the canaries back out of memory.  The caller must already have
+ * invalidated the lines that carry them (see the for_cpu() pair below),
+ * otherwise this reads the CPU's own cached values and proves nothing. */
+static bool rtl_ni_qm_canary_check(struct rtl9617c_ni *ni, dma_addr_t dma,
+				   void *va, unsigned int *bad_off,
+				   u32 *bad_val)
+{
+	static const unsigned int offs[3] = {
+		RTL_NI_CANARY_OFF_HEAD,
+		RTL_NI_CANARY_OFF_TAIL,
+		RTL_NI_CANARY_OFF_END,
+	};
+	unsigned int i;
+
+	if (!rtl_ni_qm_canary)
+		return true;
+
+	for (i = 0; i < ARRAY_SIZE(offs); i++) {
+		u32 v = READ_ONCE(*rtl_ni_qm_canary_slot(va, offs[i]));
+
+		if (v != RTL_NI_CANARY_MAGIC) {
+			*bad_off = offs[i];
+			*bad_val = v;
+			return false;
+		}
+	}
+	return true;
+}
+
+static void rtl_ni_qm_canary_report(struct rtl9617c_ni *ni, const char *where,
+				    dma_addr_t dma, unsigned int off, u32 val)
+{
+	dev_err_ratelimited(ni->dev,
+			    "RX CANARY CORRUPT %s: dma=%pad off=%u val=0x%08x want=0x%08x\n",
+			    where, &dma, off, val, RTL_NI_CANARY_MAGIC);
+}
+
+
 static unsigned int rtl_ni_rx_queues = RTL_NI_RX_QUEUES;
 module_param_named(rx_queues, rtl_ni_rx_queues, uint, 0444);
 MODULE_PARM_DESC(rx_queues,
@@ -1999,6 +2100,7 @@ int rtl_ni_qm_start(struct rtl9617c_ni *ni)
 				ret = -EFAULT;
 				goto err_drain;
 			}
+			rtl_ni_qm_canary_arm(ni, dma, page_address(page));
 			dma32 = lower_32_bits(dma);
 			ret = rtl_ni_qm_slot_insert(rxq->rx_slots, dma32, page);
 			if (ret) {
@@ -2254,6 +2356,8 @@ int rtl_ni_qm_poll(struct rtl_ni_rxq *rxq, int budget)
 			struct page *page, *new_page = NULL;
 			struct sk_buff *skb;
 			u32 cmd, length_word, dma, h0, h1;
+			unsigned int canary_off = 0;
+			u32 canary_val = 0;
 			int eq_slot, slot_idx;
 			void *va, *data;
 
@@ -2281,6 +2385,26 @@ int rtl_ni_qm_poll(struct rtl_ni_rxq *rxq, int budget)
 			dma_sync_single_for_cpu(ni->dev,
 						(dma_addr_t)dma + RTL_NI_QM_HEADROOM,
 						64, DMA_FROM_DEVICE);
+			/* HEAD shares its line with the header that was just
+			 * synchronized; invalidate only that line here.  TAIL shares
+			 * a line with the end of the packet payload, so invalidate it
+			 * now, before the payload sync below.  END is in the final
+			 * cache line, past the payload, and is safe to invalidate
+			 * here.  After the payload sync the canary read therefore
+			 * sees memory, never a stale dirty line. */
+			dma_sync_single_for_cpu(ni->dev,
+						(dma_addr_t)dma + RTL_NI_CANARY_OFF_HEAD,
+						4, DMA_FROM_DEVICE);
+			dma_sync_single_for_cpu(ni->dev,
+						(dma_addr_t)dma + RTL_NI_CANARY_OFF_TAIL,
+						4, DMA_FROM_DEVICE);
+			dma_sync_single_for_cpu(ni->dev,
+						(dma_addr_t)dma + RTL_NI_CANARY_OFF_END,
+						4, DMA_FROM_DEVICE);
+			if (!rtl_ni_qm_canary_check(ni, (dma_addr_t)dma, va,
+						    &canary_off, &canary_val))
+				rtl_ni_qm_canary_report(ni, "rx", (dma_addr_t)dma,
+							canary_off, canary_val);
 			data = va + RTL_NI_QM_HEADROOM;
 			h0 = get_unaligned_be32(data);
 			h1 = get_unaligned_be32(data + 4);
@@ -2371,6 +2495,7 @@ int rtl_ni_qm_poll(struct rtl_ni_rxq *rxq, int budget)
 					}
 					page_pool_put_full_page(rxq->pool, new_page, true);
 					atomic_long_inc(&ni->rx_dropped);
+					rtl_ni_qm_canary_arm(ni, (dma_addr_t)dma, va);
 					dma_sync_single_for_device(ni->dev,
 								   (dma_addr_t)dma + RTL_NI_QM_HEADROOM,
 								   sync_len,
@@ -2388,6 +2513,7 @@ int rtl_ni_qm_poll(struct rtl_ni_rxq *rxq, int budget)
 			} else {
 				atomic_long_inc(&ni->rx_dropped);
 			}
+			rtl_ni_qm_canary_arm(ni, (dma_addr_t)dma, va);
 			dma_sync_single_for_device(ni->dev,
 						   (dma_addr_t)dma + RTL_NI_QM_HEADROOM,
 						   sync_len, DMA_FROM_DEVICE);
