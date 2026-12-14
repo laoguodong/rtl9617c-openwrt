@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Prepare the LACP interlink between the two PT1500 units.
+#
+# proto-bonding (feeds/packages/net/bonding) is a *interface* protocol, not a
+# device type: it creates "bond-<name>" and expects bonding_policy/slaves, not
+# type=/'ports'.  Writing a device section named bond0 would create nothing.
+#
+# The interface is written disabled so a half-cabled bond cannot blackhole LAN
+# traffic on first boot.  Enable once both ends are patched:
+#   uci set network.bond0.disabled='0'
+#   uci commit network
+#   /etc/init.d/network reload
+
+[ -e /etc/config/network ] || exit 0
+[ -f /sys/class/net/bonding_masters ] || exit 0
+uci -q get network.bond0 >/dev/null 2>&1 && exit 0
+
+uci -q set network.bond0=interface
+uci -q set network.bond0.proto='bonding'
+uci -q set network.bond0.ifname='bond0'
+uci -q set network.bond0.bonding_policy='802.3ad'
+uci -q set network.bond0.slaves='lan2' 'lan3'
+uci -q set network.bond0.link_monitoring='mii'
+uci -q set network.bond0.miimon='100'
+uci -q set network.bond0.lacp_rate='fast'
+uci -q set network.bond0.xmit_hash_policy='layer3+4'
+uci -q set network.bond0.disabled='1'
+
+uci -q commit network
+exit 0

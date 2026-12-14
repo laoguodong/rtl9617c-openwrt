@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Keep packet_steering (RPS/RFS) disabled by default.
+#
+# RPS hands an skb to another CPU.  For skbs whose data buffer comes from
+# the RX queue's page_pool that is unsafe on this driver (see the
+# "net: skbuff: keep page_pool skbs on their RX queue CPU in RPS" patch):
+# the page is returned to a pool owned by the producer queue, and under
+# load that produced `pc : 0x0 / lr : ip_rcv_core+0x1b4` panics on both
+# PT1500 units.  The patch makes the page_pool case unreachable, but the
+# RPS/NAPI design still needs a rework before steering is worth having
+# here, so default to off.
+#
+# Users can still opt in with:  uci set network.@globals[0].packet_steering=1
+
+[ -e /etc/config/network ] || exit 0
+
+uci -q get network.@globals[0].packet_steering >/dev/null 2>&1 && exit 0
+
+uci -q set network.@globals[0].packet_steering='0'
+uci -q commit network
+exit 0
