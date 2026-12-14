@@ -1,0 +1,111 @@
+From: MOSS <moss@localhost>
+Subject: [PATCH] net: skbuff: keep page_pool skbs on their RX queue CPU in RPS
+
+Observed on the RTL9617C PT1500 (OpenWrt r21-fe6378c2e, Linux 6.18.64),
+twice, only with RPS enabled (rps_cpus=f on the 4x Cortex-A55):
+
+  Internal error: Oops: 0000000086000006 [#1] SMP
+  pc : 0x0
+  lr : ip_rcv_core+0x1b4/0x358
+  x0 : ffffffc08066ebb0   (sock_pfree)
+  x1 : 0000000000000000
+  x19: ffffff80038dc200   (skb)
+
+ESR 0x86000006 is EC=0x21 IABT, FSC=0x06: an instruction abort, level 2
+translation fault, on a fetch at 0.  The link register sits on the
+instruction after the blr emitted for skb_orphan() in ip_rcv_core(), so
+skb->destructor was NULL at the call.  The skb arrives via process_backlog
+-> br_pass_frame_up, i.e. it was steered to another CPU before reaching
+the IP layer.
+
+What is established: the crash only happens with RPS on, it is always in
+the RPS-fed backlog path, and the NI driver hands RPS skbs built from
+page_pool pages and marked skb_mark_for_recycle().
+
+What is NOT established: the exact moment the metadata is lost.  A
+disassembly-level walk of the unpatched ip_rcv_core() shows cbz x1
+followed by blr x1 reading the same register with nothing in between
+writing it, which cannot both be true on hardware.  So this patch does
+not claim to have found the corruption site.  It removes the condition
+that has to hold for it to happen at all: a page_pool skb processed on a
+CPU other than the one that owns the pool the page returns to.
+
+Treat this as a workaround with a known, bounded scope:
+
+  * pp_recycle skbs are processed on the RX queue's own CPU, so the page
+    is returned to the pool that allocated it, by the context that owns
+    it.  No cross-CPU pool handover, no window in which the page can be
+    recycled underneath a live skb.
+  * Non-page_pool skbs keep full RPS.  The test is pp_recycle only; it
+    does not look at head_frag, which is set for ordinary
+    napi_alloc_skb()/build_skb() heads and would disable RPS for most
+    drivers.
+  * Cost: a page_pool driver loses RPS on the queues that use a pool.
+    On this board the NAPI instance already runs on a dedicated core and
+    the Wi-Fi path has its own RSS, so nothing measurable is lost.
+
+A real fix has to either make the consumer return the page to the owning
+pool explicitly instead of relying on the local one, or forbid page_pool
+RX skbs from leaving their NAPI context altogether.  Both are larger than
+this change and are not attempted here.
+
+Signed-off-by: MOSS <moss@localhost>
+
+diff -ruN a/include/linux/skbuff.h b/include/linux/skbuff.h
+--- a/include/linux/skbuff.h	2026-11-17 10:11:40.000000000 +0000
++++ b/include/linux/skbuff.h	2026-12-11 11:32:30.572218561 +0000
+@@ -5372,6 +5372,29 @@
+ #endif
+ }
+ 
++/* True when @skb's data buffer was allocated from a page_pool, i.e. the
++ * skb was built with skb_mark_for_recycle() by a driver that owns the pool
++ * (see __build_skb_around()/napi_build_skb()).
++ *
++ * Such an skb is tied to the RX queue that allocated it: the page goes back
++ * to that queue's pool with the NAPI instance that runs the queue.  RPS
++ * moves the skb, not the pool, so steer it on the same CPU instead.  See
++ * get_rps_cpu().
++ *
++ * Deliberately keyed on pp_recycle alone.  skb->head_frag is set for any
++ * skb whose head sits in a page fragment, including plain
++ * napi_alloc_skb()/build_skb() results that are perfectly safe to migrate;
++ * keying on it would disable RPS for most of the tree.
++ */
++static inline bool skb_has_page_pool_ref(const struct sk_buff *skb)
++{
++#ifdef CONFIG_PAGE_POOL
++	return skb->pp_recycle;
++#else
++	return false;
++#endif
++}
++
+ ssize_t skb_splice_from_iter(struct sk_buff *skb, struct iov_iter *iter,
+ 			     ssize_t maxsize);
+ 
+diff -ruN a/net/core/dev.c b/net/core/dev.c
+--- a/net/core/dev.c	2026-11-17 10:11:40.000000000 +0000
++++ b/net/core/dev.c	2026-12-11 11:32:30.573650947 +0000
+@@ -5098,6 +5098,21 @@
+ 		rxqueue += index;
+ 	}
+ 
++	/* A page_pool skb belongs to the pool and NAPI instance of this RX
++	 * queue.  RPS would move it to another CPU, which then trims, clones
++	 * or frees a buffer it does not own; the page can be recycled while
++	 * the skb metadata still points into it.  Keep those skbs on the
++	 * queue's own CPU.
++	 *
++	 * This is a workaround, not a fix for the underlying ownership
++	 * model: a proper solution has to make the consumer CPU hand the
++	 * page back to the owning pool explicitly (or forbid page_pool RX
++	 * skbs from leaving their NAPI context at all).  Until then this
++	 * caps the damage to "RPS does not apply to page_pool drivers".
++	 */
++	if (skb_has_page_pool_ref(skb))
++		goto done;
++
+ 	/* Avoid computing hash if RFS/RPS is not active for this rxqueue */
+ 
+ 	flow_table = rcu_dereference(rxqueue->rps_flow_table);
