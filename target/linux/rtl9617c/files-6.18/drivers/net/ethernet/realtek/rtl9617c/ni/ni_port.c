@@ -750,6 +750,13 @@ static void rtl_ni_port_offload(struct net_device *dev)
 
 	dev->hw_features |= RTL9617C_NI_TX_OFFLOAD_FEATURES;
 	dev->wanted_features |= RTL9617C_NI_TX_OFFLOAD_FEATURES;
+	/* NETIF_F_HW_TC advertises that TC flower rules can be pushed into
+	 * the switch's ACL/flow tables via ndo_setup_tc()/ndo_cls_flower_
+	 * replace().  Without it netfilter's flowtable offload refuses to
+	 * install hardware flows on this port.
+	 */
+	dev->hw_features |= NETIF_F_HW_TC;
+	dev->wanted_features |= NETIF_F_HW_TC;
 	dev->features |= rtl_ni_fix_features(dev, RTL9617C_NI_TX_OFFLOAD_FEATURES);
 	netif_set_tso_max_size(dev, rtl_ni_tx_gso_max());
 	netif_set_tso_max_segs(dev, MAX_SKB_FRAGS + 1);

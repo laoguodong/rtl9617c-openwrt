@@ -17,10 +17,16 @@
 #include "ni.h"
 #include "rtl9617c-wifi-format.h"
 
-static bool rtl_ni_rx_zerocopy = true;
+/* Default off: the zero-copy RX path hands page_pool backed skbs to the
+ * stack, and once such an skb is queued to a remote CPU through RPS the
+ * page_pool reference is dropped on the wrong side and ip_rcv_core() ends
+ * up calling through a stale skb->destructor.  Keep it opt-in until that
+ * is fixed.
+ */
+static bool rtl_ni_rx_zerocopy;
 module_param_named(rx_zerocopy, rtl_ni_rx_zerocopy, bool, 0644);
 MODULE_PARM_DESC(rx_zerocopy,
-		 "Zero-copy RX via page_pool + napi_build_skb (default 1)");
+		 "Zero-copy RX via page_pool + napi_build_skb (default 0)");
 
 static unsigned int rtl_ni_rx_queues = RTL_NI_RX_QUEUES;
 module_param_named(rx_queues, rtl_ni_rx_queues, uint, 0444);
